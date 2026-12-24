@@ -21,6 +21,5 @@ export const HTTPSTATUS = {
     SERVICE_UNAVAILABLE: 503,
     GATEWAY_TIMEOUT: 504,
 } as const;
-    
 
-export type HttpStatusCode = typeof HTTPSTATUS[keyof typeof HTTPSTATUS];
+export type HttpStatusCode = (typeof HTTPSTATUS)[keyof typeof HTTPSTATUS];
