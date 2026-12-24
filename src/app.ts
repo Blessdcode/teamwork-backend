@@ -9,8 +9,6 @@ app.use(express.json());
 app.use(express.urlencoded());
 
 app.use(ENV.BASE_PATH, routes);
-;
-
 app.use(notFound);
 app.use(errorHandler);
 
