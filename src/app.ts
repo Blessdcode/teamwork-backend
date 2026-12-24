@@ -1,6 +1,7 @@
 import express, { type ErrorRequestHandler } from "express";
 import { ENV } from "./config/env.config.ts";
 import { pool } from "./db/pool.ts";
+import routes from "./routes/index.ts";
 
 const app = express();
 const BASE_URL = ENV.BASE_PATH;
@@ -12,6 +13,8 @@ app.get(`${BASE_URL}/health`, async (_req, res) => {
     const result = await pool.query("SELECT NOW() AS time");
     res.json({ status: "success", data: { message: "ok", time: result.rows[0].time } });
 });
+
+app.use(BASE_URL, routes);
 
 app.use((req, res) => {
     res.status(404).json({
