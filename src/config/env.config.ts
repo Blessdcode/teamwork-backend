@@ -1,0 +1,18 @@
+import { getEnv } from "../utils/get-env.ts";
+
+const envConfig = () => ({
+    NODE_ENV: getEnv("NODE_ENV", "development"),
+
+    PORT: getEnv("PORT", "3000"),
+    BASE_PATH: getEnv("BASE_PATH", "/api/v1"),
+
+    DB_HOST: getEnv("DB_HOST", "localhost"),
+    DB_PORT: getEnv("DB_PORT", "5432"),
+    DB_NAME: getEnv("DB_NAME"),
+    DB_USER: getEnv("DB_USER"),
+    DB_PASSWORD: getEnv("DB_PASSWORD"),
+
+    FRONTEND_ORIGIN: getEnv("FRONTEND_ORIGIN", "localhost:5173"),
+});
+
+export const ENV = envConfig();
