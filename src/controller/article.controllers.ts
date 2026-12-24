@@ -2,6 +2,7 @@ import type { RequestHandler } from "express";
 import createError from "http-errors";
 import { HTTPSTATUS } from "../config/http.config.ts";
 import { pool } from "../db/pool.ts";
+import { parseId } from "../utils/parse-id.ts";
 
 export const createArticle: RequestHandler = async (req, res) => {
     const { title, article } = req.body ?? {};
@@ -42,11 +43,7 @@ export const createArticle: RequestHandler = async (req, res) => {
 };
 
 export const getArticle: RequestHandler = async (req, res) => {
-    const articleId = Number(req.params.articleId);
-
-    if (!Number.isInteger(articleId)) {
-        throw createError(HTTPSTATUS.BAD_REQUEST, "Invalid article id");
-    }
+    const articleId = parseId(req.params.articleId, "article");
 
     const result = await pool.query(
         `
@@ -67,6 +64,55 @@ export const getArticle: RequestHandler = async (req, res) => {
             createdOn: article.created_on,
             title: article.title,
             article: article.article,
+        },
+    });
+};
+
+export const updateArticle: RequestHandler = async (req, res) => {
+    const articleId = parseId(req.params.articleId, "article");
+
+    const found = await pool.query("SELECT title, article, author_id FROM articles WHERE id = $1", [
+        articleId,
+    ]);
+    const existing = found.rows[0];
+
+    if (!existing) {
+        throw createError(HTTPSTATUS.NOT_FOUND, "Article not found");
+    }
+
+    if (existing.author_id !== req.user!.userId) {
+        throw createError(HTTPSTATUS.FORBIDDEN, "You can only edit your own articles");
+    }
+
+    const { title = existing.title, article = existing.article } = req.body ?? {};
+
+    if (typeof title !== "string" || title.trim() === "") {
+        throw createError(HTTPSTATUS.BAD_REQUEST, "title cannot be empty");
+    }
+    if (title.length > 500) {
+        throw createError(HTTPSTATUS.BAD_REQUEST, "title must be 500 characters or less");
+    }
+    if (typeof article !== "string" || article.trim() === "") {
+        throw createError(HTTPSTATUS.BAD_REQUEST, "article cannot be empty");
+    }
+
+    const result = await pool.query(
+        `
+        UPDATE articles
+        SET title = $1, article = $2
+        WHERE id = $3
+        RETURNING title, article
+        `,
+        [title, article, articleId]
+    );
+    const updated = result.rows[0];
+
+    res.json({
+        status: "success",
+        data: {
+            message: "Article successfully updated",
+            title: updated.title,
+            article: updated.article,
         },
     });
 };
