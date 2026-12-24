@@ -40,3 +40,33 @@ export const createArticle: RequestHandler = async (req, res) => {
         },
     });
 };
+
+export const getArticle: RequestHandler = async (req, res) => {
+    const articleId = Number(req.params.articleId);
+
+    if (!Number.isInteger(articleId)) {
+        throw createError(HTTPSTATUS.BAD_REQUEST, "Invalid article id");
+    }
+
+    const result = await pool.query(
+        `
+        SELECT id, title, article, created_on FROM articles WHERE id = $1
+        `,
+        [articleId]
+    );
+    const article = result.rows[0];
+
+    if (!article) {
+        throw createError(HTTPSTATUS.NOT_FOUND, "Article not found");
+    }
+
+    res.json({
+        status: "success",
+        data: {
+            id: article.id,
+            createdOn: article.created_on,
+            title: article.title,
+            article: article.article,
+        },
+    });
+};
