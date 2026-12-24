@@ -12,5 +12,5 @@ app.listen(PORT, (err?: NodeJS.ErrnoException) => {
         );
         process.exit(1);
     }
-    console.log(`Server is running at ${PORT} on ${ENV.NODE_ENV}`);
+    console.log(`Server is running at ${PORT} on ${ENV.NODE_ENV} mode!!`);
 });

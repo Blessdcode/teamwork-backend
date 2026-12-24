@@ -6,6 +6,9 @@ const envConfig = () => ({
     PORT: getEnv("PORT", "3000"),
     BASE_PATH: getEnv("BASE_PATH", "/api/v1"),
 
+    JWT_SECRET: getEnv("JWT_SECRET"),
+    JWT_EXPIRES_IN: getEnv("JWT_EXPIRES_IN", "1d"),
+
     DB_HOST: getEnv("DB_HOST", "localhost"),
     DB_PORT: getEnv("DB_PORT", "5432"),
     DB_NAME: getEnv("DB_NAME"),
