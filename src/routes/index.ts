@@ -8,4 +8,5 @@ router.use("/health", healthRoutes);
 // auth routes
 router.use("/auth", authRoutes);
 
+
 export default router;
