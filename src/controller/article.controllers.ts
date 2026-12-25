@@ -116,3 +116,33 @@ export const updateArticle: RequestHandler = async (req, res) => {
         },
     });
 };
+
+export const deleteArticle: RequestHandler = async (req, res) => {
+    const articleId = parseId(req.params.articleId, "article");
+
+    const foundArticle = await pool.query("SELECT author_id FROM articles WHERE id =$1", [articleId]);
+
+    const existing = foundArticle.rows[0];
+
+    if (!existing) {
+        throw createError(HTTPSTATUS.NOT_FOUND, "Article not found");
+    }
+
+    if (existing.author_id !== req.user!.userId) {
+        throw createError(HTTPSTATUS.FORBIDDEN, "You can only delete your articles");
+    }
+
+    await pool.query(
+        `
+        DELETE FROM articles WHERE id = $1
+        `,
+        [articleId]
+    );
+
+    res.json({
+        status: "success",
+        data: {
+            message: "Article successfully deleted",
+        },
+    });
+};
