@@ -107,7 +107,7 @@ export const commentGif: RequestHandler = async (req, res) => {
     res.status(HTTPSTATUS.CREATED).json({
         status: "success",
         data: {
-            message: "Comment successfully created",
+            message: "comment successfully created",
             createdOn: newComment.created_on,
             gifTitle: gif.title,
             comment: newComment.comment,
@@ -126,7 +126,7 @@ export const deleteGif: RequestHandler = async (req, res) => {
     const existing = foundGif.rows[0];
 
     if (!existing) {
-        throw createError(HTTPSTATUS.NOT_FOUND, "Gifs not found");
+        throw createError(HTTPSTATUS.NOT_FOUND, "Gif not found");
     }
 
     if (existing.author_id !== req.user!.userId) {
@@ -143,7 +143,7 @@ export const deleteGif: RequestHandler = async (req, res) => {
     res.json({
         status: "success",
         data: {
-            message: "Gif post successfully deleted",
+            message: "gif post successfully deleted",
         },
     });
 };
