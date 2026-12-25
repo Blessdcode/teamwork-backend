@@ -3,6 +3,7 @@ import createError from "http-errors";
 import { HTTPSTATUS } from "../config/http.config.ts";
 import { uploadCloudinary } from "../utils/cloudinary.ts";
 import { pool } from "../db/pool.ts";
+import { parseId } from "../utils/parse-id.ts";
 
 export const createGif: RequestHandler = async (req, res) => {
     const { title } = req.body ?? {};
@@ -19,7 +20,6 @@ export const createGif: RequestHandler = async (req, res) => {
     }
 
     const imageUrl = await uploadCloudinary(req.file.buffer);
-
 
     const result = await pool.query(
         `INSERT INTO gifs (title, image_url, author_id)
@@ -38,6 +38,79 @@ export const createGif: RequestHandler = async (req, res) => {
             createdOn: gif.created_on,
             title: gif.title,
             imageUrl: gif.image_url,
+        },
+    });
+};
+
+export const getGif: RequestHandler = async (req, res) => {
+    const gifId = parseId(req.params.gifId, "gif");
+
+    const result = await pool.query(
+        "SELECT id, title, image_url, created_on FROM gifs WHERE id = $1",
+        [gifId]
+    );
+    const gif = result.rows[0];
+
+    if (!gif) {
+        throw createError(HTTPSTATUS.NOT_FOUND, "Gif not found");
+    }
+
+    const commentsResult = await pool.query(
+        "SELECT id, comment, author_id FROM comments WHERE gif_id = $1 ORDER BY created_on",
+        [gifId]
+    );
+
+    const comments = commentsResult.rows.map((row) => ({
+        commentId: row.id,
+        comment: row.comment,
+        authorId: row.author_id,
+    }));
+
+    res.json({
+        status: "success",
+        data: {
+            id: gif.id,
+            createdOn: gif.created_on,
+            title: gif.title,
+            url: gif.image_url,
+            comments,
+        },
+    });
+};
+
+export const commentGif: RequestHandler = async (req, res) => {
+    const gifId = parseId(req.params.gifId, "gif");
+
+    const { comment } = req.body ?? {};
+
+    if (typeof comment !== "string" || comment.trim() === "") {
+        throw createError(HTTPSTATUS.BAD_REQUEST, "comment is required");
+    }
+
+    const found = await pool.query("SELECT title FROM gifs WHERE id = $1", [gifId]);
+    const gif = found.rows[0];
+
+    if (!gif) {
+        throw createError(HTTPSTATUS.NOT_FOUND, "Gif not found");
+    }
+
+    const result = await pool.query(
+        `INSERT INTO comments (comment, author_id, gif_id)
+        VALUES ($1,$2,$3)
+        RETURNING id, comment, author_id, gif_id, created_on
+        `,
+        [comment, req.user!.userId, gifId]
+    );
+
+    const newComment = result.rows[0];
+
+    res.status(HTTPSTATUS.CREATED).json({
+        status: "success",
+        data: {
+            message: "Comment successfully created",
+            createdOn: newComment.created_on,
+            gifTitle: gif.title,
+            comment: newComment.comment,
         },
     });
 };
