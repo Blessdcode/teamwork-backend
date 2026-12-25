@@ -114,3 +114,36 @@ export const commentGif: RequestHandler = async (req, res) => {
         },
     });
 };
+
+export const deleteGif: RequestHandler = async (req, res) => {
+    const gifId = parseId(req.params.gifId, "gif");
+
+    const foundGif = await pool.query(
+        "SELECT title, image_url, author_id FROM gifs WHERE id = $1",
+        [gifId]
+    );
+
+    const existing = foundGif.rows[0];
+
+    if (!existing) {
+        throw createError(HTTPSTATUS.NOT_FOUND, "Gifs not found");
+    }
+
+    if (existing.author_id !== req.user!.userId) {
+        throw createError(HTTPSTATUS.FORBIDDEN, "You can only delete your gifs");
+    }
+
+    await pool.query(
+        `
+        DELETE FROM gifs WHERE id = $1
+        `,
+        [gifId]
+    );
+
+    res.json({
+        status: "success",
+        data: {
+            message: "Gif post successfully deleted",
+        },
+    });
+};
