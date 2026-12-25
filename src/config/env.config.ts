@@ -9,6 +9,10 @@ const envConfig = () => ({
     JWT_SECRET: getEnv("JWT_SECRET"),
     JWT_EXPIRES_IN: getEnv("JWT_EXPIRES_IN", "1d"),
 
+    CLOUDINARY_CLOUD_NAME: getEnv("CLOUDINARY_CLOUD_NAME"),
+    CLOUDINARY_API_KEY: getEnv("CLOUDINARY_API_KEY"),
+    CLOUDINARY_API_SECRET: getEnv("CLOUDINARY_API_SECRET"),
+
     DB_HOST: getEnv("DB_HOST", "localhost"),
     DB_PORT: getEnv("DB_PORT", "5432"),
     DB_NAME: getEnv("DB_NAME"),
