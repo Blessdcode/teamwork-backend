@@ -3,6 +3,7 @@ import authRoutes from "./auth.routes.ts";
 import healthRoutes from "./health.routes.ts";
 import articleRoutes from "./articles.routes.ts";
 import feedsRoutes from "./feed.routes.ts";
+import gifsRoutes from "./gif.routes.ts";
 
 const router = Router();
 
@@ -13,5 +14,7 @@ router.use("/auth", authRoutes);
 router.use("/articles", articleRoutes);
 
 router.use("/feed", feedsRoutes);
+
+router.use("/gifs", gifsRoutes);
 
 export default router;
