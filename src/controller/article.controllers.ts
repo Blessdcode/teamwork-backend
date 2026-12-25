@@ -57,6 +57,19 @@ export const getArticle: RequestHandler = async (req, res) => {
         throw createError(HTTPSTATUS.NOT_FOUND, "Article not found");
     }
 
+    const commentResult = await pool.query(
+        `
+        SELECT id, comment, author_id FROM comments WHERE article_id = $1 ORDER BY created_on
+        `,
+        [articleId]
+    );
+
+    const comments = commentResult.rows.map((row) => ({
+        commentId: row.id,
+        comment: row.comment,
+        authorId: row.author_id,
+    }));
+
     res.json({
         status: "success",
         data: {
@@ -64,6 +77,7 @@ export const getArticle: RequestHandler = async (req, res) => {
             createdOn: article.created_on,
             title: article.title,
             article: article.article,
+            comments,
         },
     });
 };
@@ -120,9 +134,10 @@ export const updateArticle: RequestHandler = async (req, res) => {
 export const deleteArticle: RequestHandler = async (req, res) => {
     const articleId = parseId(req.params.articleId, "article");
 
-    const foundArticle = await pool.query("SELECT author_id FROM articles WHERE id =$1", [
-        articleId,
-    ]);
+    const foundArticle = await pool.query(
+        "SELECT title, article, author_id FROM articles WHERE id = $1",
+        [articleId]
+    );
 
     const existing = foundArticle.rows[0];
 
@@ -145,6 +160,46 @@ export const deleteArticle: RequestHandler = async (req, res) => {
         status: "success",
         data: {
             message: "Article successfully deleted",
+        },
+    });
+};
+
+export const commentArticle: RequestHandler = async (req, res) => {
+    const articleId = parseId(req.params.articleId, "article");
+
+    const { comment } = req.body ?? {};
+
+    if (typeof comment !== "string" || comment.trim() === "") {
+        throw createError(HTTPSTATUS.BAD_REQUEST, "comment is required");
+    }
+
+    const found = await pool.query("SELECT title, article, author_id FROM articles WHERE id = $1", [
+        articleId,
+    ]);
+    const article = found.rows[0];
+
+    if (!article) {
+        throw createError(HTTPSTATUS.NOT_FOUND, "Article not found");
+    }
+
+    const result = await pool.query(
+        `INSERT INTO comments (comment, author_id, article_id)
+        VALUES ($1,$2,$3)
+        RETURNING id, comment, author_id, article_id, created_on
+        `,
+        [comment, req.user!.userId, articleId]
+    );
+
+    const newComment = result.rows[0];
+
+    res.status(HTTPSTATUS.CREATED).json({
+        status: "success",
+        data: {
+            message: "Comment successfully created",
+            createdOn: newComment.created_on,
+            articleTitle: article.title,
+            article: article.article,
+            comment: newComment.comment,
         },
     });
 };
