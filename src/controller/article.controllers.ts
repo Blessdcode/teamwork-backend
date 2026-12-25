@@ -120,7 +120,9 @@ export const updateArticle: RequestHandler = async (req, res) => {
 export const deleteArticle: RequestHandler = async (req, res) => {
     const articleId = parseId(req.params.articleId, "article");
 
-    const foundArticle = await pool.query("SELECT author_id FROM articles WHERE id =$1", [articleId]);
+    const foundArticle = await pool.query("SELECT author_id FROM articles WHERE id =$1", [
+        articleId,
+    ]);
 
     const existing = foundArticle.rows[0];
 
