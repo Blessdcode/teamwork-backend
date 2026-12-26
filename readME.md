@@ -1,6 +1,17 @@
+# Teamwork API
+
+![CI](https://github.com/Blessdcode/teamwork-backend/actions/workflows/ci.yml/badge.svg?branch=develop)
+
+An internal social network where a company's employees can share articles and gifs, and comment on each other's posts.
+
 ## Features
 
 - Admins can create employee accounts
+- Employees can sign in with a secure token
+- Employees can write, edit and delete their own articles
+- Employees can upload and delete their own gifs
+- Everyone who is signed in can comment on articles and gifs
+- A feed shows all articles and gifs, newest first
 
 ## Built with
 
