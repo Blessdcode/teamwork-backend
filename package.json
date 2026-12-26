@@ -10,7 +10,7 @@
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "seed": "node --env-file=.env src/db/seed.ts",
-        "test": "node --env-file=.env --env-file=.env.test node_modules/mocha/bin/mocha.js \"src/tests/**/*.test.ts\""
+        "test": "node --env-file=.env --env-file=.env.test node_modules/mocha/bin/mocha.js --file src/tests/setup.ts \"src/tests/**/*.test.ts\""
     },
     "dependencies": {
         "bcrypt": "^6.0.0",

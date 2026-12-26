@@ -1,13 +1,7 @@
-import assert from "node:assert";
-import {after, describe, it} from "mocha";
+import assert from "node:assert/strict";
+import { describe, it } from "mocha";
 import request from "supertest";
 import app from "../app.ts";
-import { pool } from "../db/pool.ts";
-
-
-after(async () => {
-    await pool.end();
-});
 
 describe("GET /health", () => {
     it("says the API is running", async () => {
