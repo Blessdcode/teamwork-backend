@@ -12,7 +12,8 @@
         "seed": "node --env-file=.env src/db/seed.ts",
         "test": "node --env-file-if-exists=.env --env-file-if-exists=.env.test node_modules/mocha/bin/mocha.js --file src/tests/setup.ts \"src/tests/**/*.test.ts\"",
         "lint": "eslint .",
-        "lint:fix": "eslint . --fix"
+        "lint:fix": "eslint . --fix",
+        "coverage": "c8 --include=src --exclude=src/tests --check-coverage --lines=60 npm test"
     },
     "dependencies": {
         "bcrypt": "^6.0.0",
@@ -39,6 +40,7 @@
         "@types/node": "^26.6.12",
         "@types/pg": "^8.23.1",
         "@types/supertest": "^7.2.1",
+        "c8": "^12.0.0",
         "eslint": "^9.39.5",
         "eslint-config-airbnb-extended": "^3.3.0",
         "eslint-config-prettier": "^10.2.0",
