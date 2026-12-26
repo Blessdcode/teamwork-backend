@@ -10,7 +10,9 @@
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "seed": "node --env-file=.env src/db/seed.ts",
-        "test": "node --env-file=.env --env-file=.env.test node_modules/mocha/bin/mocha.js --file src/tests/setup.ts \"src/tests/**/*.test.ts\""
+        "test": "node --env-file=.env --env-file=.env.test node_modules/mocha/bin/mocha.js --file src/tests/setup.ts \"src/tests/**/*.test.ts\"",
+        "lint": "eslint .",
+        "lint:fix": "eslint . --fix"
     },
     "dependencies": {
         "bcrypt": "^6.0.0",
@@ -37,9 +39,12 @@
         "@types/node": "^26.6.12",
         "@types/pg": "^8.23.1",
         "@types/supertest": "^7.2.1",
+        "eslint": "^9.39.5",
+        "eslint-config-airbnb-extended": "^3.3.0",
+        "eslint-config-prettier": "^10.2.0",
         "mocha": "^12.0.3",
         "prettier": "^3.10.3",
         "supertest": "^7.3.2",
-        "typescript": "^7.1.2"
+        "typescript": "~6.0"
     }
 }

@@ -1,10 +1,10 @@
 import jwt, { type SignOptions } from "jsonwebtoken";
 import { ENV } from "../config/env.config.ts";
 
-export type TokenPayload = {
+export interface TokenPayload {
     userId: number;
     isAdmin: boolean;
-};
+}
 
 export const signToken = (payload: TokenPayload): string =>
     jwt.sign(payload, ENV.JWT_SECRET, {

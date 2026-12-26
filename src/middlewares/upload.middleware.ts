@@ -9,7 +9,8 @@ export const uploadGif = multer({
     limits: { fileSize: MAX_SIZE },
     fileFilter: (_req, file, cb) => {
         if (file.mimetype !== "image/gif") {
-            return cb(createError(HTTPSTATUS.BAD_REQUEST, "Only gif files are allowed"));
+            cb(createError(HTTPSTATUS.BAD_REQUEST, "Only gif files are allowed"));
+            return;
         }
         cb(null, true);
     },

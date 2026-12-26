@@ -1,7 +1,7 @@
 import type { RequestHandler } from "express";
 import createError from "http-errors";
-import { pool } from "../db/pool.ts";
 import bcrypt from "bcrypt";
+import { pool } from "../db/pool.ts";
 import { signToken } from "../utils/token.ts";
 import { HTTPSTATUS } from "../config/http.config.ts";
 import { getPasswordError } from "../utils/validate-password.ts";

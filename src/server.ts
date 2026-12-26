@@ -10,7 +10,8 @@ app.listen(PORT, (err?: NodeJS.ErrnoException) => {
                 ? `Port ${PORT} is already in use. Stop the other process or change PORT in .env.`
                 : err
         );
-        process.exit(1);
+        process.exitCode = 1;
+        return;
     }
     console.log(`Server is running at ${PORT} on ${ENV.NODE_ENV} mode!!`);
 });
