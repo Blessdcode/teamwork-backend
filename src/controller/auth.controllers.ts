@@ -99,3 +99,39 @@ export const createUser: RequestHandler = async (req, res) => {
         },
     });
 };
+
+export const changePassword: RequestHandler = async (req, res) => {
+    const { currentPassword, newPassword } = req.body ?? {};
+
+    if (typeof currentPassword !== "string" || typeof newPassword !== "string") {
+        throw createError(HTTPSTATUS.BAD_REQUEST, "current password and new password are required");
+    }
+
+    const passwordError = getPasswordError(newPassword);
+
+    if (passwordError) {
+        throw createError(HTTPSTATUS.BAD_REQUEST, passwordError);
+    }
+    if (newPassword === currentPassword) {
+        throw createError(HTTPSTATUS.BAD_REQUEST, "new password must be different");
+    }
+
+    const { userId } = req.user!;
+
+    const found = await pool.query("SELECT password_hash FROM users WHERE id = $1", [userId]);
+
+    const user = found.rows[0];
+
+    if (!user || !(await bcrypt.compare(currentPassword, user.password_hash))) {
+        throw createError(HTTPSTATUS.BAD_REQUEST, "current password is wrong");
+    }
+
+    const hashPassword = await bcrypt.hash(newPassword, 12);
+
+    await pool.query("UPDATE users SET password_hash = $1 WHERE id = $2", [hashPassword, userId]);
+
+    res.json({
+        status: "success",
+        data: { message: "password successfully changed" },
+    });
+};
