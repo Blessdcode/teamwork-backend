@@ -5,7 +5,7 @@ import { pool } from "../db/pool.ts";
 import { signToken } from "../utils/token.ts";
 import { HTTPSTATUS } from "../config/http.config.ts";
 import { getPasswordError } from "../utils/validate-password.ts";
-import { createRefreshToken } from "../utils/refresh-token.ts";
+import { createRefreshToken, hashToken } from "../utils/refresh-token.ts";
 
 interface CreateUserBody {
     firstName: string;
@@ -133,6 +133,7 @@ export const changePassword: RequestHandler = async (req, res) => {
     const hashPassword = await bcrypt.hash(newPassword, 12);
 
     await pool.query("UPDATE users SET password_hash = $1 WHERE id = $2", [hashPassword, userId]);
+    await pool.query("DELETE FROM refresh_tokens WHERE user_id = $1", [userId]);
 
     res.json({
         status: "success",
@@ -140,4 +141,43 @@ export const changePassword: RequestHandler = async (req, res) => {
     });
 };
 
-// export
+export const refresh: RequestHandler = async (req, res) => {
+    const { refreshToken } = req.body ?? {};
+
+    if (typeof refreshToken !== "string") {
+        throw createError(HTTPSTATUS.BAD_REQUEST, "refreshToken is required");
+    }
+
+    const deleted = await pool.query(
+        "DELETE FROM refresh_tokens WHERE token_hash = $1 AND expires_at > now() RETURNING user_id",
+        [hashToken(refreshToken)]
+    );
+
+    const session = deleted.rows[0];
+
+    if (!session) {
+        throw createError(HTTPSTATUS.UNAUTHORIZED, "Please sign in again");
+    }
+
+    const found = await pool.query("SELECT id, is_admin FROM users WHERE id = $1", [
+        session.user_id,
+    ]);
+    const user = found.rows[0];
+
+    const token = signToken({ userId: user.id, isAdmin: user.is_admin });
+    const newRefreshToken = await createRefreshToken(user.id);
+
+    res.json({ status: "success", data: { token, refreshToken: newRefreshToken } });
+};
+
+export const logout: RequestHandler = async (req, res) => {
+    const { refreshToken } = req.body ?? {};
+
+    if (typeof refreshToken !== "string") {
+        throw createError(HTTPSTATUS.BAD_REQUEST, "refreshToken is required");
+    }
+
+    await pool.query("DELETE FROM refresh_tokens WHERE token_hash = $1", [hashToken(refreshToken)]);
+
+    res.json({ status: "success", data: { message: "Successfully logged out" } });
+};
