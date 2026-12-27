@@ -5,6 +5,7 @@ import request from "supertest";
 import app from "../app.ts";
 import { pool } from "../db/pool.ts";
 import { signToken } from "../utils/token.ts";
+import { hashToken } from "../utils/refresh-token.ts";
 
 describe("POST /auth/signin", () => {
     before(async () => {
@@ -43,6 +44,21 @@ describe("POST /auth/signin", () => {
 
         assert.equal(res.status, 400);
         assert.equal(res.body.status, "error");
+    });
+
+    it("saves the refresh token as a hash", async () => {
+        const res = await request(app)
+            .post("/api/v1/auth/signin")
+            .send({ email: "test@example.com", password: "Test@1234" });
+
+        const { refreshToken } = res.body.data;
+        assert.equal(typeof refreshToken, "string");
+
+        const saved = await pool.query("SELECT token_hash FROM refresh_tokens");
+        const hashes = saved.rows.map((row) => row.token_hash);
+
+        assert.ok(hashes.includes(hashToken(refreshToken)));
+        assert.ok(!hashes.includes(refreshToken));
     });
 });
 

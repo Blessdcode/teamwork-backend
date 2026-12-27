@@ -5,6 +5,7 @@ import { pool } from "../db/pool.ts";
 import { signToken } from "../utils/token.ts";
 import { HTTPSTATUS } from "../config/http.config.ts";
 import { getPasswordError } from "../utils/validate-password.ts";
+import { createRefreshToken } from "../utils/refresh-token.ts";
 
 interface CreateUserBody {
     firstName: string;
@@ -45,7 +46,10 @@ export const signin: RequestHandler = async (req, res) => {
     }
 
     const token = signToken({ userId: user.id, isAdmin: user.is_admin });
-    res.json({ status: "success", data: { token, userId: user.id } });
+
+    const refreshToken = await createRefreshToken(user.id);
+
+    res.json({ status: "success", data: { token, refreshToken, userId: user.id } });
 };
 
 export const createUser: RequestHandler = async (req, res) => {
@@ -135,3 +139,5 @@ export const changePassword: RequestHandler = async (req, res) => {
         data: { message: "password successfully changed" },
     });
 };
+
+// export
