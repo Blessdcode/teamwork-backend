@@ -157,21 +157,21 @@ describe("PATCH /auth/change-password", () => {
         assert.match(res.body.error, /^Password must have/);
     });
 
-   it("changes the password", async () => {
-       const session = await signinWith("Test@1234");
+    it("changes the password", async () => {
+        const session = await signinWith("Test@1234");
 
-       const res = await changeWith("Test@1234", "Fresh@1234");
-       assert.equal(res.status, 200);
+        const res = await changeWith("Test@1234", "Fresh@1234");
+        assert.equal(res.status, 200);
 
-       const refreshed = await request(app)
-           .post("/api/v1/auth/refresh")
-           .send({ refreshToken: session.body.data.refreshToken });
-       assert.equal(refreshed.status, 401);
+        const refreshed = await request(app)
+            .post("/api/v1/auth/refresh")
+            .send({ refreshToken: session.body.data.refreshToken });
+        assert.equal(refreshed.status, 401);
 
-       const oldSignin = await signinWith("Test@1234");
-       assert.equal(oldSignin.status, 401);
+        const oldSignin = await signinWith("Test@1234");
+        assert.equal(oldSignin.status, 401);
 
-       const newSignin = await signinWith("Fresh@1234");
-       assert.equal(newSignin.status, 200);
-   }).timeout(10_000);
+        const newSignin = await signinWith("Fresh@1234");
+        assert.equal(newSignin.status, 200);
+    }).timeout(10_000);
 });
