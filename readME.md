@@ -81,3 +81,4 @@ All addresses start with `/api/v1`. Every endpoint except sign in needs this hea
 | DELETE | `/gifs/:gifId`                 | Delete your gif                  |
 | POST   | `/gifs/:gifId/comment`         | Comment on a gif                 |
 | GET    | `/feed`                        | View all articles and gifs       |
+| PATCH  | `/auth/change-password`        | Change your password             |

@@ -7,7 +7,7 @@ const envConfig = () => ({
     BASE_PATH: getEnv("BASE_PATH", "/api/v1"),
 
     JWT_SECRET: getEnv("JWT_SECRET"),
-    JWT_EXPIRES_IN: getEnv("JWT_EXPIRES_IN", "1d"),
+    JWT_EXPIRES_IN: getEnv("JWT_EXPIRES_IN", "15m"),
 
     CLOUDINARY_CLOUD_NAME: getEnv("CLOUDINARY_CLOUD_NAME"),
     CLOUDINARY_API_KEY: getEnv("CLOUDINARY_API_KEY"),

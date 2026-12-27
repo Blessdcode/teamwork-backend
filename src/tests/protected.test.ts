@@ -15,6 +15,7 @@ const protectedRoutes = [
     { method: "delete", path: "/gifs/1" },
     { method: "post", path: "/gifs/1/comment" },
     { method: "get", path: "/feed" },
+    { method: "patch", path: "/auth/change-password" },
 ] as const;
 
 describe("Protected routes", () => {

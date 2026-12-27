@@ -40,3 +40,11 @@ CREATE TABLE comments (
     created_on TIMESTAMPTZ NOT NULL DEFAULT now(),
     CHECK (num_nonnulls(article_id, gif_id) = 1)
 );
+
+CREATE TABLE refresh_tokens (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    token_hash VARCHAR(64) NOT NULL UNIQUE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    created_on TIMESTAMPTZ NOT NULL DEFAULT now()
+);
