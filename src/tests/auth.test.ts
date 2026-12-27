@@ -109,3 +109,46 @@ describe("POST /auth/create-user", () => {
         assert.equal(res.body.status, "error");
     });
 });
+
+describe("PATCH /auth/change-password", () => {
+    let token: string;
+
+    const signinWith = (password: string) =>
+        request(app).post("/api/v1/auth/signin").send({ email: "test@example.com", password });
+
+    const changeWith = (currentPassword: string, newPassword: string) =>
+        request(app)
+            .patch("/api/v1/auth/change-password")
+            .set("Authorization", `Bearer ${token}`)
+            .send({ currentPassword, newPassword });
+
+    before(async () => {
+        const res = await signinWith("Test@1234");
+        token = res.body.data.token;
+    });
+
+    it("rejects a wrong current password", async () => {
+        const res = await changeWith("Wrong@1234", "Fresh@1234");
+
+        assert.equal(res.status, 400);
+        assert.equal(res.body.error, "current password is wrong");
+    });
+
+    it("rejects a weak new password", async () => {
+        const res = await changeWith("Test@1234", "weak");
+
+        assert.equal(res.status, 400);
+        assert.match(res.body.error, /^Password must have/);
+    });
+
+    it("changes the password", async () => {
+        const res = await changeWith("Test@1234", "Fresh@1234");
+        assert.equal(res.status, 200);
+
+        const oldSignin = await signinWith("Test@1234");
+        assert.equal(oldSignin.status, 401);
+
+        const newSignin = await signinWith("Fresh@1234");
+        assert.equal(newSignin.status, 200);
+    }).timeout(10_000);
+});
