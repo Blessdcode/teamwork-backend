@@ -5,7 +5,7 @@ import app from "../app.ts";
 import { pool } from "../db/pool.ts";
 import { createRefreshToken } from "../utils/refresh-token.ts";
 import { mailer } from "../utils/email.ts";
-import { createTestUser, getEmailedCode, sentEmails } from "./helpers.ts";
+import { createTestUser, getEmailedCode, sentEmails, waitForNewCode } from "./helpers.ts";
 
 const post = (path: string, body: object) => request(app).post(`/api/v1/auth/${path}`).send(body);
 
@@ -98,7 +98,6 @@ describe("Forgot and reset password", () => {
 describe("Email verification", () => {
     const email = "verify@example.com";
     const password = "Verify@1234";
-    let token: string;
 
     before(async () => {
         const admin = await createTestUser("verify-admin@example.com", true);
@@ -114,20 +113,20 @@ describe("Email verification", () => {
                 jobRole: "Designer",
                 department: "Product",
             });
-        const res = await post("signin", { email, password });
-        token = res.body.data.token;
     });
 
-    const resend = () =>
-        request(app)
-            .post("/api/v1/auth/resend-verification")
-            .set("Authorization", `Bearer ${token}`);
-
-    it("emails a code to a new user, who starts unverified", async () => {
+    it("emails a code to a new user, who cannot sign in yet", async () => {
         const res = await post("signin", { email, password });
 
-        assert.equal(res.body.data.emailVerified, false);
+        assert.equal(res.status, 403);
+        assert.equal(res.body.error, "Please verify your email before you sign in");
         assert.ok(getEmailedCode(email));
+    });
+
+    it("does not reveal an unverified account to someone with a wrong password", async () => {
+        const res = await post("signin", { email, password: "Wrong@1234" });
+
+        assert.equal(res.status, 401);
     });
 
     it("rejects a wrong code", async () => {
@@ -145,23 +144,33 @@ describe("Email verification", () => {
         assert.equal(res.status, 400);
     });
 
-    it("verifies the email with a new code", async () => {
+    it("gives the same reply for a real and an unknown email when resending", async () => {
         const oldCode = getEmailedCode(email);
-        assert.equal((await resend()).status, 200);
+        const real = await post("resend-verification", { email });
+        const unknown = await post("resend-verification", { email: "nobody@example.com" });
+
+        assert.equal(real.status, 200);
+        assert.deepEqual(real.body, unknown.body);
+
+        await waitForNewCode(email, oldCode);
 
         const old = await post("verify-email", { code: oldCode });
         assert.equal(old.status, 400);
+    });
 
+    it("lets the user sign in once verified", async () => {
         const res = await post("verify-email", { code: getEmailedCode(email) });
         assert.equal(res.status, 200);
 
         const signin = await post("signin", { email, password });
-        assert.equal(signin.body.data.emailVerified, true);
+        assert.equal(signin.status, 200);
     });
 
-    it("does not send another code once verified", async () => {
-        const res = await resend();
+    it("sends no more codes once verified", async () => {
+        const sent = sentEmails.length;
+        const res = await post("resend-verification", { email });
 
-        assert.equal(res.status, 409);
+        assert.equal(res.status, 200);
+        assert.equal(sentEmails.length, sent);
     });
 });

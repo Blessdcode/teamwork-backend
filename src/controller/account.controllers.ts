@@ -32,7 +32,6 @@ export const forgotPassword: RequestHandler = async (req, res) => {
     if (user) {
         const code = await createEmailCode("password_resets", user.id, 1);
 
-        // Not awaited: waiting would make real accounts reply more slowly and give them away.
         sendEmail(
             user.email,
             "Reset your Teamwork password",
@@ -40,7 +39,6 @@ export const forgotPassword: RequestHandler = async (req, res) => {
         ).catch(console.error);
     }
 
-    // The reply is always the same, so nobody can find out which emails have an account.
     res.json({
         status: "success",
         data: { message: "If that email has an account, we have sent a reset code" },
@@ -54,7 +52,6 @@ export const resetPassword: RequestHandler = async (req, res) => {
         throw createError(HTTPSTATUS.BAD_REQUEST, "code and newPassword are required");
     }
 
-    // Checked before the code is used, so a weak password does not waste it.
     const passwordError = getPasswordError(newPassword);
 
     if (passwordError) {
@@ -69,7 +66,12 @@ export const resetPassword: RequestHandler = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(newPassword, 12);
 
-    await pool.query("UPDATE users SET password_hash = $1 WHERE id = $2", [hashedPassword, userId]);
+    await pool.query(
+        `UPDATE users
+         SET password_hash = $1, email_verified_on = COALESCE(email_verified_on, now())
+         WHERE id = $2`,
+        [hashedPassword, userId]
+    );
     await pool.query("DELETE FROM refresh_tokens WHERE user_id = $1", [userId]);
 
     res.json({ status: "success", data: { message: "Password successfully reset" } });
@@ -94,21 +96,24 @@ export const verifyEmail: RequestHandler = async (req, res) => {
 };
 
 export const resendVerification: RequestHandler = async (req, res) => {
-    const { userId } = req.user!;
+    const { email } = req.body ?? {};
 
-    const found = await pool.query("SELECT email, email_verified_on FROM users WHERE id = $1", [
-        userId,
-    ]);
+    if (typeof email !== "string") {
+        throw createError(HTTPSTATUS.BAD_REQUEST, "email is required");
+    }
+
+    const found = await pool.query(
+        "SELECT id, email FROM users WHERE email = $1 AND email_verified_on IS NULL",
+        [email.toLowerCase()]
+    );
     const user = found.rows[0];
 
-    if (!user) {
-        throw createError(HTTPSTATUS.NOT_FOUND, "User not found");
-    }
-    if (user.email_verified_on) {
-        throw createError(HTTPSTATUS.CONFLICT, "Email is already verified");
+    if (user) {
+        sendVerificationEmail(user.id, user.email).catch(console.error);
     }
 
-    await sendVerificationEmail(userId, user.email);
-
-    res.json({ status: "success", data: { message: "Verification code sent" } });
+    res.json({
+        status: "success",
+        data: { message: "If that email needs verifying, we have sent a new code" },
+    });
 };

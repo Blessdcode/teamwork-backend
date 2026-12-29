@@ -12,7 +12,8 @@ An internal social network where a company's employees can share articles and gi
 - Employees can upload and delete their own gifs
 - Everyone who is signed in can comment on articles and gifs
 - A feed shows all articles and gifs, newest first
-- Users can verify their email, and change or reset their password
+- New users must verify their email before they can sign in
+- Users can change or reset their password
 - Articles can have a tag, and you can view every article with that tag
 - Anyone can flag a post or comment, and admins can delete flagged ones
 
@@ -84,7 +85,7 @@ All addresses start with `/api/v1`. Endpoints marked "No" don't need a token. Th
 | POST   | `/auth/forgot-password`        | Email a code to reset a password              | No    |
 | POST   | `/auth/reset-password`         | Set a new password with the code              | No    |
 | POST   | `/auth/verify-email`           | Verify an email with the emailed code         | No    |
-| POST   | `/auth/resend-verification`    | Email yourself a new verification code        | Yes   |
+| POST   | `/auth/resend-verification`    | Email a new verification code                 | No    |
 | POST   | `/articles`                    | Create an article                             | Yes   |
 | GET    | `/articles?tag=news`           | View all articles with a tag                  | Yes   |
 | GET    | `/articles/:articleId`         | View an article and its comments              | Yes   |

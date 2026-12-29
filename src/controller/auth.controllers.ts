@@ -46,19 +46,15 @@ export const signin: RequestHandler = async (req, res) => {
         throw createError(HTTPSTATUS.UNAUTHORIZED, "Invalid email or password");
     }
 
+    if (!user.email_verified_on) {
+        throw createError(HTTPSTATUS.FORBIDDEN, "Please verify your email before you sign in");
+    }
+
     const token = signToken({ userId: user.id, isAdmin: user.is_admin });
 
     const refreshToken = await createRefreshToken(user.id);
 
-    res.json({
-        status: "success",
-        data: {
-            token,
-            refreshToken,
-            userId: user.id,
-            emailVerified: user.email_verified_on !== null,
-        },
-    });
+    res.json({ status: "success", data: { token, refreshToken, userId: user.id } });
 };
 
 export const createUser: RequestHandler = async (req, res) => {
@@ -103,7 +99,6 @@ export const createUser: RequestHandler = async (req, res) => {
     }
     const token = signToken({ userId: user.id, isAdmin: user.is_admin });
 
-    // The account is already saved, so a mail problem should not make this request fail.
     sendVerificationEmail(user.id, user.email).catch(console.error);
 
     res.status(HTTPSTATUS.CREATED).json({

@@ -1,9 +1,9 @@
+import { setTimeout } from "node:timers/promises";
 import { pool } from "../db/pool.ts";
 import { signToken } from "../utils/token.ts";
 
 export const sentEmails: { to: string; text: string }[] = [];
 
-// Finds the code in the newest email sent to this address.
 export const getEmailedCode = (to: string): string => {
     const email = sentEmails.findLast((mail) => mail.to === to);
     const code = email?.text.match(/[0-9a-f]{64}/)?.[0];
@@ -12,7 +12,14 @@ export const getEmailedCode = (to: string): string => {
     return code;
 };
 
-// Adds a user to the test database and returns their id and a token.
+export const waitForNewCode = async (to: string, oldCode: string): Promise<string> => {
+    const code = getEmailedCode(to);
+    if (code !== oldCode) return code;
+
+    await setTimeout(5);
+    return waitForNewCode(to, oldCode);
+};
+
 export const createTestUser = async (email: string, isAdmin = false) => {
     const result = await pool.query(
         `INSERT INTO users (first_name, last_name, email, password_hash, job_role, department, is_admin)

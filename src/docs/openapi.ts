@@ -88,13 +88,10 @@ export const openapi = {
             post: {
                 tags: ["Auth"],
                 summary: "Sign in",
+                description: "Replies 403 until the email is verified.",
                 ...isPublic,
                 requestBody: body({ email: text("ada@example.com"), password: text(password) }),
-                responses: responses(
-                    200,
-                    "token, refreshToken, userId and emailVerified",
-                    [400, 401]
-                ),
+                responses: responses(200, "token, refreshToken and userId", [400, 401, 403]),
             },
         },
         "/auth/create-user": {
@@ -182,8 +179,11 @@ export const openapi = {
         "/auth/resend-verification": {
             post: {
                 tags: ["Auth"],
-                summary: "Email yourself a new verification code",
-                responses: responses(200, "Code sent", [401, 404, 409]),
+                summary: "Email a new verification code",
+                description: "The reply is the same whether or not the email needs verifying.",
+                ...isPublic,
+                requestBody: body({ email: text("ada@example.com") }),
+                responses: responses(200, "Sent, if the email needs verifying", [400]),
             },
         },
         "/articles": {
