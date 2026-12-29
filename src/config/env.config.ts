@@ -20,7 +20,7 @@ const envConfig = () => ({
     DB_PASSWORD: getEnv("DB_PASSWORD"),
     DB_SSL: getEnv("DB_SSL", "false"),
 
-    FRONTEND_ORIGIN: getEnv("FRONTEND_ORIGIN", "localhost:5173"),
+    FRONTEND_ORIGIN: getEnv("FRONTEND_ORIGIN", "http://localhost:5173"),
 
     SMTP_HOST: getEnv("SMTP_HOST", "sandbox.smtp.mailtrap.io"),
     SMTP_PORT: getEnv("SMTP_PORT", "2525"),
