@@ -84,9 +84,9 @@ All addresses start with `/api/v1`. Endpoints marked "No" don't need a token. Th
 | POST   | `/auth/refresh`                | Get new tokens                                | No    |
 | POST   | `/auth/logout`                 | Log out                                       | No    |
 | PATCH  | `/auth/change-password`        | Change your password                          | Yes   |
-| POST   | `/auth/forgot-password`        | Email a code to reset a password              | No    |
-| POST   | `/auth/reset-password`         | Set a new password with the code              | No    |
-| POST   | `/auth/verify-email`           | Verify an email with the emailed code         | No    |
+| POST   | `/auth/forgot-password`        | Email a 6-digit code to reset a password      | No    |
+| POST   | `/auth/reset-password`         | Set a new password with the email and code    | No    |
+| POST   | `/auth/verify-email`           | Verify an email with the 6-digit code         | No    |
 | POST   | `/auth/resend-verification`    | Email a new verification code                 | No    |
 | POST   | `/articles`                    | Create an article                             | Yes   |
 | GET    | `/articles?tag=news`           | View all articles with a tag                  | Yes   |

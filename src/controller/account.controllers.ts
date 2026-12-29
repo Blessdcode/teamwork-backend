@@ -8,7 +8,7 @@ import { consumeEmailCode, createEmailCode } from "../utils/email-code.ts";
 import { getPasswordError } from "../utils/validate-password.ts";
 
 export const sendVerificationEmail = async (userId: number, email: string): Promise<void> => {
-    const code = await createEmailCode("email_verifications", userId, 24);
+    const code = await createEmailCode("email_verifications", userId, 24 * 60);
 
     await sendEmail(
         email,
@@ -30,12 +30,12 @@ export const forgotPassword: RequestHandler = async (req, res) => {
     const user = found.rows[0];
 
     if (user) {
-        const code = await createEmailCode("password_resets", user.id, 1);
+        const code = await createEmailCode("password_resets", user.id, 10);
 
         sendEmail(
             user.email,
             "Reset your Teamwork password",
-            `Use this code to reset your password: ${code}\n\nIt works once and expires in 1 hour. If you did not ask for this, ignore this email.`
+            `Use this code to reset your password: ${code}\n\nIt works once and expires in 10 minutes. If you did not ask for this, ignore this email.`
         ).catch(console.error);
     }
 
@@ -46,10 +46,10 @@ export const forgotPassword: RequestHandler = async (req, res) => {
 };
 
 export const resetPassword: RequestHandler = async (req, res) => {
-    const { code, newPassword } = req.body ?? {};
+    const { email, code, newPassword } = req.body ?? {};
 
-    if (typeof code !== "string" || typeof newPassword !== "string") {
-        throw createError(HTTPSTATUS.BAD_REQUEST, "code and newPassword are required");
+    if (typeof email !== "string" || typeof code !== "string" || typeof newPassword !== "string") {
+        throw createError(HTTPSTATUS.BAD_REQUEST, "email, code and newPassword are required");
     }
 
     const passwordError = getPasswordError(newPassword);
@@ -58,7 +58,7 @@ export const resetPassword: RequestHandler = async (req, res) => {
         throw createError(HTTPSTATUS.BAD_REQUEST, passwordError);
     }
 
-    const userId = await consumeEmailCode("password_resets", code);
+    const userId = await consumeEmailCode("password_resets", email, code);
 
     if (!userId) {
         throw createError(HTTPSTATUS.BAD_REQUEST, "This code is invalid or has expired");
@@ -78,13 +78,13 @@ export const resetPassword: RequestHandler = async (req, res) => {
 };
 
 export const verifyEmail: RequestHandler = async (req, res) => {
-    const { code } = req.body ?? {};
+    const { email, code } = req.body ?? {};
 
-    if (typeof code !== "string") {
-        throw createError(HTTPSTATUS.BAD_REQUEST, "code is required");
+    if (typeof email !== "string" || typeof code !== "string") {
+        throw createError(HTTPSTATUS.BAD_REQUEST, "email and code are required");
     }
 
-    const userId = await consumeEmailCode("email_verifications", code);
+    const userId = await consumeEmailCode("email_verifications", email, code);
 
     if (!userId) {
         throw createError(HTTPSTATUS.BAD_REQUEST, "This code is invalid or has expired");
