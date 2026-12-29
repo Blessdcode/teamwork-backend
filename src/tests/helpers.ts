@@ -3,6 +3,7 @@ import { pool } from "../db/pool.ts";
 import { signToken } from "../utils/token.ts";
 
 export const sentEmails: { to: string; text: string }[] = [];
+export const deletedImages: string[] = [];
 
 export const getEmailedCode = (to: string): string => {
     const email = sentEmails.findLast((mail) => mail.to === to);

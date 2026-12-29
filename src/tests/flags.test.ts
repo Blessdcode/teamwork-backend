@@ -3,7 +3,7 @@ import { before, describe, it } from "mocha";
 import request from "supertest";
 import app from "../app.ts";
 import { pool } from "../db/pool.ts";
-import { createTestUser } from "./helpers.ts";
+import { createTestUser, deletedImages } from "./helpers.ts";
 
 describe("Flags", () => {
     const tokens = { user: "", admin: "" };
@@ -68,6 +68,10 @@ describe("Flags", () => {
             assert.equal(missing.status, 404);
         });
     }
+
+    it("deletes the image of a flagged gif too", () => {
+        assert.ok(deletedImages.includes("teamwork/x"));
+    });
 
     it("rejects an unknown type and a missing reason", async () => {
         const type = await flag({ type: "users", id: 1 });
