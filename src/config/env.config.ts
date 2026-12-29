@@ -18,6 +18,7 @@ const envConfig = () => ({
     DB_NAME: getEnv("DB_NAME"),
     DB_USER: getEnv("DB_USER"),
     DB_PASSWORD: getEnv("DB_PASSWORD"),
+    DB_SSL: getEnv("DB_SSL", "false"),
 
     FRONTEND_ORIGIN: getEnv("FRONTEND_ORIGIN", "localhost:5173"),
 

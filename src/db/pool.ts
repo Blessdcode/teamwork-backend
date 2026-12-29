@@ -7,6 +7,7 @@ export const pool = new pg.Pool({
     database: ENV.DB_NAME,
     user: ENV.DB_USER,
     password: ENV.DB_PASSWORD,
+    ssl: ENV.DB_SSL === "true",
 });
 
 pool.on("error", (err: Error) => {
