@@ -1,8 +1,9 @@
+import { v2 as cloudinary } from "cloudinary";
 import { after, before, beforeEach } from "mocha";
 import { ENV } from "../config/env.config.ts";
 import { pool } from "../db/pool.ts";
+import { deletedImages, sentEmails } from "./helpers.ts";
 import { mailer } from "../utils/email.ts";
-import { sentEmails } from "./helpers.ts";
 import { resetLimits } from "../middlewares/rate-limit.middleware.ts";
 
 before(async () => {
@@ -16,6 +17,11 @@ before(async () => {
     mailer.sendMail = (async (mail: { to: string; text: string }) => {
         sentEmails.push(mail);
     }) as unknown as typeof mailer.sendMail;
+
+    cloudinary.uploader.destroy = async (publicId: string) => {
+        deletedImages.push(publicId);
+        return { result: "ok" };
+    };
 });
 
 beforeEach(resetLimits);
