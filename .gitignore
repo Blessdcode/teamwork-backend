@@ -3,3 +3,6 @@
 .env
 /docs
 *.env
+.env.test
+.env.prod
+/coverage

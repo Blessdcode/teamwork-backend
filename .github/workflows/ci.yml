@@ -1,0 +1,58 @@
+name: CI
+
+on:
+    push:
+        branches: [develop, master]
+    pull_request:
+
+jobs:
+    check:
+        runs-on: ubuntu-latest
+
+        services:
+            postgres:
+                image: postgres:19
+                env:
+                    POSTGRES_PASSWORD: postgres
+                    POSTGRES_DB: teamwork_test
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd pg_isready
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 10
+
+        env:
+            NODE_ENV: test
+            DB_HOST: localhost
+            DB_PORT: 5432
+            DB_NAME: teamwork_test
+            DB_USER: postgres
+            DB_PASSWORD: postgres
+            JWT_SECRET: ci-test-secret
+            CLOUDINARY_CLOUD_NAME: fake
+            CLOUDINARY_API_KEY: fake
+            CLOUDINARY_API_SECRET: fake
+            SMTP_USER: fake
+            SMTP_PASSWORD: fake
+
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - run: npm ci
+            - run: npm run format:check
+            - run: npm run lint
+            - run: npm run typecheck
+            - run: psql -h localhost -U postgres -d teamwork_test -v ON_ERROR_STOP=1 -f src/db/schema.sql
+              env:
+                  PGPASSWORD: postgres
+            - run: npm run coverage
+            - uses: coverallsapp/github-action@v2
+              with:
+                  file: coverage/lcov.info
+                  fail-on-error: false
