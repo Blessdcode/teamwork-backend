@@ -23,4 +23,10 @@ describe("Rate limiting", () => {
 
         assert.equal(await countBlocked(6, "forgot-password", body), 1);
     });
+
+    it("allows 5 requests to resend a code, then blocks", async () => {
+        const body = { email: "nobody@example.com" };
+
+        assert.equal(await countBlocked(6, "resend-verification", body), 1);
+    });
 });
