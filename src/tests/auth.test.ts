@@ -12,8 +12,8 @@ describe("POST /auth/signin", () => {
         const passwordHash = await bcrypt.hash("Test@1234", 4);
 
         await pool.query(
-            `INSERT INTO users (first_name, last_name, email, password_hash, job_role, department)
-             VALUES ($1, $2, $3, $4, $5, $6)`,
+            `INSERT INTO users (first_name, last_name, email, password_hash, job_role, department, email_verified_on)
+             VALUES ($1, $2, $3, $4, $5, $6, now())`,
             ["Test", "User", "test@example.com", passwordHash, "Developer", "Engineering"]
         );
     });

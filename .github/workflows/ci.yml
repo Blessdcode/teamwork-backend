@@ -34,6 +34,8 @@ jobs:
             CLOUDINARY_CLOUD_NAME: fake
             CLOUDINARY_API_KEY: fake
             CLOUDINARY_API_SECRET: fake
+            SMTP_USER: fake
+            SMTP_PASSWORD: fake
 
         steps:
             - uses: actions/checkout@v7
@@ -49,4 +51,4 @@ jobs:
             - run: psql -h localhost -U postgres -d teamwork_test -v ON_ERROR_STOP=1 -f src/db/schema.sql
               env:
                   PGPASSWORD: postgres
-            - run: npm test
+            - run: npm run coverage

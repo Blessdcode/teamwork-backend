@@ -20,6 +20,12 @@ const envConfig = () => ({
     DB_PASSWORD: getEnv("DB_PASSWORD"),
 
     FRONTEND_ORIGIN: getEnv("FRONTEND_ORIGIN", "localhost:5173"),
+
+    SMTP_HOST: getEnv("SMTP_HOST", "sandbox.smtp.mailtrap.io"),
+    SMTP_PORT: getEnv("SMTP_PORT", "2525"),
+    SMTP_USER: getEnv("SMTP_USER"),
+    SMTP_PASSWORD: getEnv("SMTP_PASSWORD"),
+    EMAIL_FROM: getEnv("EMAIL_FROM", "Teamwork <no-reply@teamwork.com>"),
 });
 
 export const ENV = envConfig();

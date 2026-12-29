@@ -12,7 +12,7 @@ describe("GET /feed", () => {
         const user = await createTestUser("feed-user@example.com");
         token = user.token;
 
-        await pool.query("TRUNCATE articles, gifs, comments RESTART IDENTITY");
+        await pool.query("TRUNCATE articles, gifs, comments RESTART IDENTITY CASCADE");
 
         await pool.query(
             `INSERT INTO articles (title, article, author_id, created_on)

@@ -6,6 +6,7 @@ import { signToken } from "../utils/token.ts";
 import { HTTPSTATUS } from "../config/http.config.ts";
 import { getPasswordError } from "../utils/validate-password.ts";
 import { createRefreshToken, hashToken } from "../utils/refresh-token.ts";
+import { sendVerificationEmail } from "./account.controllers.ts";
 
 interface CreateUserBody {
     firstName: string;
@@ -35,7 +36,7 @@ export const signin: RequestHandler = async (req, res) => {
     }
 
     const result = await pool.query(
-        "SELECT id, password_hash, is_admin FROM users WHERE email = $1",
+        "SELECT id, password_hash, is_admin, email_verified_on FROM users WHERE email = $1",
         [email.toLowerCase()]
     );
 
@@ -43,6 +44,10 @@ export const signin: RequestHandler = async (req, res) => {
 
     if (!user || !(await bcrypt.compare(password, user.password_hash))) {
         throw createError(HTTPSTATUS.UNAUTHORIZED, "Invalid email or password");
+    }
+
+    if (!user.email_verified_on) {
+        throw createError(HTTPSTATUS.FORBIDDEN, "Please verify your email before you sign in");
     }
 
     const token = signToken({ userId: user.id, isAdmin: user.is_admin });
@@ -74,7 +79,7 @@ export const createUser: RequestHandler = async (req, res) => {
         `INSERT INTO users (first_name, last_name, email, password_hash, gender, job_role, department, address)
         VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
         ON CONFLICT (email) DO NOTHING
-        RETURNING id, is_admin
+        RETURNING id, email, is_admin
         `,
         [
             firstName,
@@ -93,6 +98,8 @@ export const createUser: RequestHandler = async (req, res) => {
         throw createError(HTTPSTATUS.CONFLICT, "Email is already in use");
     }
     const token = signToken({ userId: user.id, isAdmin: user.is_admin });
+
+    sendVerificationEmail(user.id, user.email).catch(console.error);
 
     res.status(HTTPSTATUS.CREATED).json({
         status: "success",
