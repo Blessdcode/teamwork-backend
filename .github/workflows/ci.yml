@@ -52,3 +52,7 @@ jobs:
               env:
                   PGPASSWORD: postgres
             - run: npm run coverage
+            - uses: coverallsapp/github-action@v2
+              with:
+                  file: coverage/lcov.info
+                  fail-on-error: false

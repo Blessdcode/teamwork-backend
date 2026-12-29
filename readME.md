@@ -1,6 +1,8 @@
 # Teamwork API
 
 ![CI](https://github.com/Blessdcode/teamwork-backend/actions/workflows/ci.yml/badge.svg?branch=develop)
+[![Coverage](https://coveralls.io/repos/github/Blessdcode/teamwork-backend/badge.svg?branch=develop)](https://coveralls.io/github/Blessdcode/teamwork-backend?branch=develop)
+[![Codacy Badge](https://app.codacy.com/project/badge/Grade/4782bd0495094767a4b2d17b93774579)](https://app.codacy.com/gh/Blessdcode/teamwork-backend/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 
 An internal social network where a company's employees can share articles and gifs, and comment on each other's posts.
 
