@@ -6,6 +6,8 @@ const envConfig = () => ({
     PORT: getEnv("PORT", "3000"),
     BASE_PATH: getEnv("BASE_PATH", "/api/v1"),
 
+    TRUST_PROXY_HOPS: getEnv("TRUST_PROXY_HOPS", "0"),
+
     JWT_SECRET: getEnv("JWT_SECRET"),
     JWT_EXPIRES_IN: getEnv("JWT_EXPIRES_IN", "15m"),
 

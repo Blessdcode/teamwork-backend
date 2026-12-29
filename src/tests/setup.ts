@@ -1,8 +1,9 @@
-import { after, before } from "mocha";
+import { after, before, beforeEach } from "mocha";
 import { ENV } from "../config/env.config.ts";
 import { pool } from "../db/pool.ts";
 import { mailer } from "../utils/email.ts";
 import { sentEmails } from "./helpers.ts";
+import { resetLimits } from "../middlewares/rate-limit.middleware.ts";
 
 before(async () => {
     if (ENV.DB_NAME !== "teamwork_test") {
@@ -16,6 +17,8 @@ before(async () => {
         sentEmails.push(mail);
     }) as unknown as typeof mailer.sendMail;
 });
+
+beforeEach(resetLimits);
 
 after(async () => {
     await pool.end();
