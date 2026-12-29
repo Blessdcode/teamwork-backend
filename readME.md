@@ -4,6 +4,7 @@
 
 An internal social network where a company's employees can share articles and gifs, and comment on each other's posts.
 
+
 ## Features
 
 - Admins can create employee accounts
@@ -101,3 +102,6 @@ All addresses start with `/api/v1`. Endpoints marked "No" don't need a token. Th
 | GET    | `/flags`                       | View everything flagged (admin only)          | Yes   |
 | DELETE | `/flags/:type/:id`             | Delete a flagged post or comment (admin only) | Yes   |
 | GET    | `/health`                      | Check that the API is running                 | No    |
+
+
+**Live API docs:** https://teamwork-backend-t9a6.onrender.com/docs
