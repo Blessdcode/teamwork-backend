@@ -160,9 +160,14 @@ export const openapi = {
             post: {
                 tags: ["Auth"],
                 summary: "Set a new password with the emailed code",
-                description: "The code works once and lasts 1 hour.",
+                description:
+                    "The code works once and lasts 10 minutes. After 5 wrong tries, ask for a new one.",
                 ...isPublic,
-                requestBody: body({ code: text("..."), newPassword: text("Fresh@1234") }),
+                requestBody: body({
+                    email: text("ada@example.com"),
+                    code: text("123456"),
+                    newPassword: text("Fresh@1234"),
+                }),
                 responses: responses(200, "Password reset", [400]),
             },
         },
@@ -170,9 +175,10 @@ export const openapi = {
             post: {
                 tags: ["Auth"],
                 summary: "Verify an email with the emailed code",
-                description: "The code works once and lasts 24 hours.",
+                description:
+                    "The code works once and lasts 24 hours. After 5 wrong tries, ask for a new one.",
                 ...isPublic,
-                requestBody: body({ code: text("...") }),
+                requestBody: body({ email: text("ada@example.com"), code: text("123456") }),
                 responses: responses(200, "Email verified", [400]),
             },
         },

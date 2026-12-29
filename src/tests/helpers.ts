@@ -7,7 +7,7 @@ export const deletedImages: string[] = [];
 
 export const getEmailedCode = (to: string): string => {
     const email = sentEmails.findLast((mail) => mail.to === to);
-    const code = email?.text.match(/[0-9a-f]{64}/)?.[0];
+    const code = email?.text.match(/\b\d{6}\b/)?.[0];
 
     if (!code) throw new Error(`No code was emailed to ${to}`);
     return code;
