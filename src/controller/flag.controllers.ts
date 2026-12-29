@@ -3,6 +3,7 @@ import createError from "http-errors";
 import { HTTPSTATUS } from "../config/http.config.ts";
 import { pool } from "../db/pool.ts";
 import { parseId } from "../utils/parse-id.ts";
+import { deleteCloudinary } from "../utils/cloudinary.ts";
 
 // The names come from this list, never from the request, so they are safe to put in the SQL.
 const targets = new Map([
@@ -96,12 +97,16 @@ export const deleteFlagged: RequestHandler = async (req, res) => {
     const result = await pool.query(
         `DELETE FROM ${table}
          WHERE id = $1 AND EXISTS (SELECT 1 FROM flags WHERE ${column} = $1)
-         RETURNING id`,
+         RETURNING *`,
         [targetId]
     );
 
     if (!result.rows[0]) {
         throw createError(HTTPSTATUS.NOT_FOUND, `No flagged ${type} has this id`);
+    }
+
+    if (type === "gif") {
+        deleteCloudinary(result.rows[0].image_url).catch(console.error);
     }
 
     res.json({ status: "success", data: { message: `Flagged ${type} successfully deleted` } });

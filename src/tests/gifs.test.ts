@@ -3,7 +3,7 @@ import { v2 as cloudinary } from "cloudinary";
 import { after, before, describe, it } from "mocha";
 import request from "supertest";
 import app from "../app.ts";
-import { createTestUser } from "./helpers.ts";
+import { createTestUser, deletedImages } from "./helpers.ts";
 
 const FAKE_URL = "https://example.com/fake.gif";
 const gifFile = Buffer.from("GIF89a");
@@ -132,6 +132,7 @@ describe("Gifs", () => {
 
         assert.equal(res.status, 200);
         assert.equal(res.body.status, "success");
+        assert.ok(deletedImages.includes("teamwork/fake"));
     });
 
     it("returns 404 once it is deleted", async () => {

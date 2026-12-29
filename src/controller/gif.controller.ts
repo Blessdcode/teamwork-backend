@@ -1,7 +1,7 @@
 import type { RequestHandler } from "express";
 import createError from "http-errors";
 import { HTTPSTATUS } from "../config/http.config.ts";
-import { uploadCloudinary } from "../utils/cloudinary.ts";
+import { deleteCloudinary, uploadCloudinary } from "../utils/cloudinary.ts";
 import { pool } from "../db/pool.ts";
 import { parseId } from "../utils/parse-id.ts";
 
@@ -139,6 +139,8 @@ export const deleteGif: RequestHandler = async (req, res) => {
         `,
         [gifId]
     );
+
+    deleteCloudinary(existing.image_url).catch(console.error);
 
     res.json({
         status: "success",
