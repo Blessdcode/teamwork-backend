@@ -16,6 +16,11 @@ const protectedRoutes = [
     { method: "post", path: "/gifs/1/comment" },
     { method: "get", path: "/feed" },
     { method: "patch", path: "/auth/change-password" },
+    { method: "post", path: "/auth/resend-verification" },
+    { method: "get", path: "/articles?tag=news" },
+    { method: "post", path: "/flags" },
+    { method: "get", path: "/flags" },
+    { method: "delete", path: "/flags/article/1" },
 ] as const;
 
 describe("Protected routes", () => {

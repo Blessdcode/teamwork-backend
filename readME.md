@@ -12,14 +12,17 @@ An internal social network where a company's employees can share articles and gi
 - Employees can upload and delete their own gifs
 - Everyone who is signed in can comment on articles and gifs
 - A feed shows all articles and gifs, newest first
+- Users can verify their email, and change or reset their password
+- Articles can have a tag, and you can view every article with that tag
+- Anyone can flag a post or comment, and admins can delete flagged ones
 
 ## Built with
 
-Node.js 24, TypeScript, Express 5, PostgreSQL, Cloudinary, Mocha
+Node.js 24, TypeScript, Express 5, PostgreSQL, Cloudinary, Nodemailer, Swagger, Mocha
 
 ## Setup
 
-You need Node.js 24, PostgreSQL and a Cloudinary account.
+You need Node.js 24, PostgreSQL, a Cloudinary account and an SMTP account for emails, such as a free Mailtrap sandbox.
 
 1. Clone the project and install the packages:
 
@@ -63,22 +66,37 @@ DB_NAME=teamwork_test
 
 Then run `npm test`, or `npm run coverage` to see the coverage too.
 
+## API docs
+
+Start the server and open http://localhost:3000/docs to read about every endpoint and try it out.
+
 ## Endpoints
 
-All addresses start with `/api/v1`. Every endpoint except sign in needs this header: `Authorization: Bearer <token>`.
+All addresses start with `/api/v1`. Endpoints marked "No" don't need a token. The others need this header: `Authorization: Bearer <token>`.
 
-| Method | Address                        | What it does                     |
-| ------ | ------------------------------ | -------------------------------- |
-| POST   | `/auth/signin`                 | Sign in                          |
-| POST   | `/auth/create-user`            | Create a user (admin only)       |
-| POST   | `/articles`                    | Create an article                |
-| GET    | `/articles/:articleId`         | View an article and its comments |
-| PATCH  | `/articles/:articleId`         | Edit your article                |
-| DELETE | `/articles/:articleId`         | Delete your article              |
-| POST   | `/articles/:articleId/comment` | Comment on an article            |
-| POST   | `/gifs`                        | Upload a gif                     |
-| GET    | `/gifs/:gifId`                 | View a gif and its comments      |
-| DELETE | `/gifs/:gifId`                 | Delete your gif                  |
-| POST   | `/gifs/:gifId/comment`         | Comment on a gif                 |
-| GET    | `/feed`                        | View all articles and gifs       |
-| PATCH  | `/auth/change-password`        | Change your password             |
+| Method | Address                        | What it does                                  | Token |
+| ------ | ------------------------------ | --------------------------------------------- | ----- |
+| POST   | `/auth/signin`                 | Sign in                                       | No    |
+| POST   | `/auth/create-user`            | Create a user (admin only)                    | Yes   |
+| POST   | `/auth/refresh`                | Get new tokens                                | No    |
+| POST   | `/auth/logout`                 | Log out                                       | No    |
+| PATCH  | `/auth/change-password`        | Change your password                          | Yes   |
+| POST   | `/auth/forgot-password`        | Email a code to reset a password              | No    |
+| POST   | `/auth/reset-password`         | Set a new password with the code              | No    |
+| POST   | `/auth/verify-email`           | Verify an email with the emailed code         | No    |
+| POST   | `/auth/resend-verification`    | Email yourself a new verification code        | Yes   |
+| POST   | `/articles`                    | Create an article                             | Yes   |
+| GET    | `/articles?tag=news`           | View all articles with a tag                  | Yes   |
+| GET    | `/articles/:articleId`         | View an article and its comments              | Yes   |
+| PATCH  | `/articles/:articleId`         | Edit your article                             | Yes   |
+| DELETE | `/articles/:articleId`         | Delete your article                           | Yes   |
+| POST   | `/articles/:articleId/comment` | Comment on an article                         | Yes   |
+| POST   | `/gifs`                        | Upload a gif                                  | Yes   |
+| GET    | `/gifs/:gifId`                 | View a gif and its comments                   | Yes   |
+| DELETE | `/gifs/:gifId`                 | Delete your gif                               | Yes   |
+| POST   | `/gifs/:gifId/comment`         | Comment on a gif                              | Yes   |
+| GET    | `/feed`                        | View all articles and gifs                    | Yes   |
+| POST   | `/flags`                       | Flag an article, gif or comment               | Yes   |
+| GET    | `/flags`                       | View everything flagged (admin only)          | Yes   |
+| DELETE | `/flags/:type/:id`             | Delete a flagged post or comment (admin only) | Yes   |
+| GET    | `/health`                      | Check that the API is running                 | No    |

@@ -6,6 +6,7 @@ import { signToken } from "../utils/token.ts";
 import { HTTPSTATUS } from "../config/http.config.ts";
 import { getPasswordError } from "../utils/validate-password.ts";
 import { createRefreshToken, hashToken } from "../utils/refresh-token.ts";
+import { sendVerificationEmail } from "./account.controllers.ts";
 
 interface CreateUserBody {
     firstName: string;
@@ -35,7 +36,7 @@ export const signin: RequestHandler = async (req, res) => {
     }
 
     const result = await pool.query(
-        "SELECT id, password_hash, is_admin FROM users WHERE email = $1",
+        "SELECT id, password_hash, is_admin, email_verified_on FROM users WHERE email = $1",
         [email.toLowerCase()]
     );
 
@@ -49,7 +50,15 @@ export const signin: RequestHandler = async (req, res) => {
 
     const refreshToken = await createRefreshToken(user.id);
 
-    res.json({ status: "success", data: { token, refreshToken, userId: user.id } });
+    res.json({
+        status: "success",
+        data: {
+            token,
+            refreshToken,
+            userId: user.id,
+            emailVerified: user.email_verified_on !== null,
+        },
+    });
 };
 
 export const createUser: RequestHandler = async (req, res) => {
@@ -74,7 +83,7 @@ export const createUser: RequestHandler = async (req, res) => {
         `INSERT INTO users (first_name, last_name, email, password_hash, gender, job_role, department, address)
         VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
         ON CONFLICT (email) DO NOTHING
-        RETURNING id, is_admin
+        RETURNING id, email, is_admin
         `,
         [
             firstName,
@@ -93,6 +102,9 @@ export const createUser: RequestHandler = async (req, res) => {
         throw createError(HTTPSTATUS.CONFLICT, "Email is already in use");
     }
     const token = signToken({ userId: user.id, isAdmin: user.is_admin });
+
+    // The account is already saved, so a mail problem should not make this request fail.
+    sendVerificationEmail(user.id, user.email).catch(console.error);
 
     res.status(HTTPSTATUS.CREATED).json({
         status: "success",
