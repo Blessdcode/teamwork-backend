@@ -1,11 +1,14 @@
 import express from "express";
 import swaggerUi from "swagger-ui-express";
+import cors from "cors";
 import { ENV } from "./config/env.config.ts";
 import { openapi } from "./docs/openapi.ts";
 import routes from "./routes/index.ts";
 import { errorHandler, notFound } from "./middlewares/error.middleware.ts";
 
 const app = express();
+
+app.use(cors({ origin: ENV.FRONTEND_ORIGIN }));
 
 app.use(express.json());
 app.use(express.urlencoded());
