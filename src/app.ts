@@ -8,6 +8,8 @@ import { errorHandler, notFound } from "./middlewares/error.middleware.ts";
 
 const app = express();
 
+app.set("trust proxy", Number(ENV.TRUST_PROXY_HOPS));
+
 app.use(cors({ origin: ENV.FRONTEND_ORIGIN }));
 
 app.use(express.json());
