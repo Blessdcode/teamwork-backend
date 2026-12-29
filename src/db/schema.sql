@@ -55,6 +55,7 @@ CREATE TABLE password_resets (
     token_hash VARCHAR(64) NOT NULL UNIQUE,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     expires_at TIMESTAMPTZ NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
     created_on TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -63,6 +64,7 @@ CREATE TABLE email_verifications (
     token_hash VARCHAR(64) NOT NULL UNIQUE,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     expires_at TIMESTAMPTZ NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
     created_on TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
