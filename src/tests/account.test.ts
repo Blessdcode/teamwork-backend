@@ -54,7 +54,11 @@ describe("Forgot and reset password", () => {
         const oldCode = getEmailedCode(email);
         await post("forgot-password", { email });
 
-        const res = await post("reset-password", { code: oldCode, newPassword: "Fresh@1234" });
+        const res = await post("reset-password", {
+            email,
+            code: oldCode,
+            newPassword: "Fresh@1234",
+        });
 
         assert.equal(res.status, 400);
     });
@@ -63,10 +67,10 @@ describe("Forgot and reset password", () => {
         const refreshToken = await createRefreshToken(userId);
         const code = getEmailedCode(email);
 
-        const weak = await post("reset-password", { code, newPassword: "weak" });
+        const weak = await post("reset-password", { email, code, newPassword: "weak" });
         assert.equal(weak.status, 400);
 
-        const reset = await post("reset-password", { code, newPassword: "Fresh@1234" });
+        const reset = await post("reset-password", { email, code, newPassword: "Fresh@1234" });
         assert.equal(reset.status, 200);
 
         const signin = await post("signin", { email, password: "Fresh@1234" });
@@ -75,9 +79,22 @@ describe("Forgot and reset password", () => {
         const refreshed = await post("refresh", { refreshToken });
         assert.equal(refreshed.status, 401);
 
-        const again = await post("reset-password", { code, newPassword: "Other@1234" });
+        const again = await post("reset-password", { email, code, newPassword: "Other@1234" });
         assert.equal(again.status, 400);
     }).timeout(10_000);
+
+    it("stops accepting a code after 5 wrong tries", async () => {
+        await post("forgot-password", { email });
+        const code = getEmailedCode(email);
+        const wrongCode = code === "000000" ? "111111" : "000000";
+        const body = { email, code: wrongCode, newPassword: "Other@1234" };
+
+        await Promise.all(Array.from({ length: 5 }, () => post("reset-password", body)));
+
+        const res = await post("reset-password", { ...body, code });
+
+        assert.equal(res.status, 400);
+    });
 
     it("rejects an expired code", async () => {
         await post("forgot-password", { email });
@@ -87,6 +104,7 @@ describe("Forgot and reset password", () => {
         );
 
         const res = await post("reset-password", {
+            email,
             code: getEmailedCode(email),
             newPassword: "Other@1234",
         });
@@ -130,13 +148,14 @@ describe("Email verification", () => {
     });
 
     it("rejects a wrong code", async () => {
-        const res = await post("verify-email", { code: "wrong" });
+        const res = await post("verify-email", { email, code: "wrong" });
 
         assert.equal(res.status, 400);
     });
 
     it("does not accept a verification code to reset a password", async () => {
         const res = await post("reset-password", {
+            email,
             code: getEmailedCode(email),
             newPassword: "Fresh@1234",
         });
@@ -154,12 +173,12 @@ describe("Email verification", () => {
 
         await waitForNewCode(email, oldCode);
 
-        const old = await post("verify-email", { code: oldCode });
+        const old = await post("verify-email", { email, code: oldCode });
         assert.equal(old.status, 400);
     });
 
     it("lets the user sign in once verified", async () => {
-        const res = await post("verify-email", { code: getEmailedCode(email) });
+        const res = await post("verify-email", { email, code: getEmailedCode(email) });
         assert.equal(res.status, 200);
 
         const signin = await post("signin", { email, password });
